@@ -11,11 +11,27 @@ import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 
-const ROUTE_TITLES: Record<PageRoute, string> = {
-  home: 'ShriCode Labs — Websites, Mobile Apps & Brand Design',
-  services: 'Services — ShriCode Labs',
-  about: 'About Us — ShriCode Labs',
-  contact: 'Contact — ShriCode Labs',
+const ROUTE_META: Record<PageRoute, { title: string; description: string }> = {
+  home: {
+    title: 'ShriCode Labs – Websites, Mobile Apps & Brand Design',
+    description:
+      'ShriCode Labs builds fast websites, custom web & Android apps, and modern logos & posters. Founded by Rishi Shrivastav. Contact shricodelabs@zohomail.in.',
+  },
+  services: {
+    title: 'Services – ShriCode Labs | Web, Mobile & Brand Design',
+    description:
+      'Explore ShriCode Labs services: responsive websites, custom web and Android apps, logo design, promotional posters, and social media kits.',
+  },
+  about: {
+    title: 'About Us – ShriCode Labs & Founder Rishi Shrivastav',
+    description:
+      'Welcome to ShriCode Labs. Founded at 17 by Rishi Shrivastav, a Class 12 developer & designer building websites, mobile apps, and brand kits.',
+  },
+  contact: {
+    title: 'Contact ShriCode Labs – Start Your Project Today',
+    description:
+      'Get in touch with ShriCode Labs to build your website, mobile app, or brand design. Email shricodelabs@zohomail.in or message @shricodelabs.',
+  },
 };
 
 function getRouteFromPath(pathname: string): PageRoute {
@@ -26,13 +42,40 @@ function getRouteFromPath(pathname: string): PageRoute {
   return 'home';
 }
 
+function updateMetaTag(selector: string, attribute: 'name' | 'property', key: string, content: string) {
+  let tag = document.querySelector<HTMLMetaElement>(selector);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attribute, key);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
+
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageRoute>(() =>
     getRouteFromPath(window.location.pathname)
   );
 
   useEffect(() => {
-    document.title = ROUTE_TITLES[currentPage];
+    const meta = ROUTE_META[currentPage];
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+
+    document.title = meta.title;
+    updateMetaTag('meta[name="description"]', 'name', 'description', meta.description);
+    updateMetaTag('meta[property="og:title"]', 'property', 'og:title', meta.title);
+    updateMetaTag('meta[property="og:description"]', 'property', 'og:description', meta.description);
+    updateMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    updateMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', meta.title);
+    updateMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
+
+    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute('href', canonicalUrl);
   }, [currentPage]);
 
   useEffect(() => {
