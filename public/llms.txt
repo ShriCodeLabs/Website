@@ -1,9 +1,10 @@
 # ShriCode Labs
 
-> ShriCode Labs is an independent software and brand design studio founded by Rishi Shrivastav, building fast responsive websites, custom web & Android apps, logos, and promotional posters.
+> ShriCode Labs (https://shricodelabs.pages.dev/) is an independent software and brand design studio founded by Rishi Shrivastav, building fast responsive websites, custom web & Android apps, logos, and promotional posters.
 
 ## About
 - **Business Name:** ShriCode Labs
+- **Website:** https://shricodelabs.pages.dev/
 - **Social Handle:** @shricodelabs
 - **Founder:** Rishi Shrivastav (Founded at 17 by a Class 12 Developer & Designer)
 - **Contact Email:** shricodelabs@zohomail.in
@@ -14,7 +15,7 @@
 - **Logos & Brand Design:** Minimalist & modern logo identity, promotional posters, event banners, and social media kits.
 
 ## Pages
-- `/` — Home overview of ShriCode Labs
-- `/services` — Detailed services and project workflow
-- `/about` — Company overview and founder information
-- `/contact` — Direct project inquiry form and contact details
+- https://shricodelabs.pages.dev/ — Home overview of ShriCode Labs
+- https://shricodelabs.pages.dev/services — Detailed services and project workflow
+- https://shricodelabs.pages.dev/about — Company overview and founder information
+- https://shricodelabs.pages.dev/contact — Direct project inquiry form and contact details

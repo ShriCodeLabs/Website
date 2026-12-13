@@ -21,3 +21,5 @@ Allow: /
 
 User-agent: Bingbot
 Allow: /
+
+Sitemap: https://shricodelabs.pages.dev/sitemap.xml
