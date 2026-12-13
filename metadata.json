@@ -1,0 +1,6 @@
+{
+  "name": "ShriCode Labs",
+  "description": "ShriCode Labs — Software engineering studio crafting scalable web platforms, APIs, and design systems.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
