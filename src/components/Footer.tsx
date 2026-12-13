@@ -25,10 +25,9 @@ export function Footer({ onNavigate }: FooterProps) {
               className="h-full w-full object-cover object-[50%_36%] scale-[1.65]"
             />
           </span>
-          <div>
-            <div className="font-display text-sm font-semibold text-white">ShriCode Labs</div>
-            <div className="text-xs text-[#8A93A6]">{STUDIO_DETAILS.location}</div>
-          </div>
+          <span className="font-display text-sm font-semibold text-white">
+            {STUDIO_DETAILS.brand}
+          </span>
         </a>
 
         <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-6 text-xs text-[#9CA3B4]">
@@ -36,6 +35,7 @@ export function Footer({ onNavigate }: FooterProps) {
             [
               { label: 'Home', page: 'home' },
               { label: 'Services', page: 'services' },
+              { label: 'About Us', page: 'about' },
               { label: 'Contact', page: 'contact' },
             ] as { label: string; page: PageRoute }[]
           ).map((item) => (

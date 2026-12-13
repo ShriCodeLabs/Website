@@ -1,23 +1,48 @@
 import { FormEvent, useState } from 'react';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
-import { ENGAGEMENT_OPTIONS, STUDIO_DETAILS } from '../data/studioData';
+import { INQUIRE_STEPS, SERVICES, STUDIO_DETAILS } from '../data/studioData';
 
 interface SubmittedMessage {
   name: string;
   email: string;
-  company: string;
-  track: string;
+  service: string;
   message: string;
 }
 
 const STORAGE_KEY = 'shricode_labs_message';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function InquireIllustration() {
+  return (
+    <svg
+      viewBox="0 0 320 150"
+      className="h-36 w-full rounded-lg border border-white/[0.06] bg-[#0B0C10]"
+      role="img"
+      aria-label="Envelope and paper airplane inquiry illustration"
+    >
+      <defs>
+        <linearGradient id="inquireGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#22D3EE" />
+          <stop offset="100%" stopColor="#8B5CF6" />
+        </linearGradient>
+      </defs>
+      {/* Envelope */}
+      <rect x="92" y="54" width="112" height="72" rx="8" fill="#11141D" stroke="url(#inquireGrad)" strokeWidth="1.5" />
+      <path d="M 94 58 L 148 96 L 202 58" fill="none" stroke="#22D3EE" strokeWidth="1.4" />
+      <path d="M 94 122 L 130 92 M 202 122 L 166 92" fill="none" stroke="#334155" strokeWidth="1.2" />
+
+      {/* Paper airplane */}
+      <polygon points="168,46 226,22 204,68 188,52" fill="#151A28" stroke="url(#inquireGrad)" strokeWidth="1.5" />
+      <line x1="188" y1="52" x2="226" y2="22" stroke="#22D3EE" strokeWidth="1.2" />
+      <path d="M 146 72 Q 160 66 172 56" fill="none" stroke="#22D3EE" strokeDasharray="3 3" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
 export function ContactSection() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [company, setCompany] = useState('');
-  const [track, setTrack] = useState(ENGAGEMENT_OPTIONS[0].title);
+  const [service, setService] = useState(SERVICES[0].title);
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState<SubmittedMessage | null>(() => {
@@ -49,8 +74,7 @@ export function ContactSection() {
     const payload: SubmittedMessage = {
       name: name.trim(),
       email: email.trim(),
-      company: company.trim() || 'Independent',
-      track,
+      service,
       message: message.trim(),
     };
     try {
@@ -70,7 +94,6 @@ export function ContactSection() {
     setSubmitted(null);
     setName('');
     setEmail('');
-    setCompany('');
     setMessage('');
     setErrors({});
   };
@@ -79,24 +102,33 @@ export function ContactSection() {
     <section className="py-16 lg:py-20">
       <div className="mx-auto max-w-[1120px] px-6">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-5">
-            <p className="text-sm font-medium text-cyan-300">Contact</p>
-            <h1
-              className="mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl"
-              style={{ textWrap: 'balance' }}
-            >
-              Let&apos;s build something together.
-            </h1>
-            <p className="mt-3 text-base leading-relaxed text-[#A3ABBC]">
-              Tell us a bit about what you are working on and we&apos;ll reply within one business
-              day.
-            </p>
+          <div className="lg:col-span-5 space-y-6">
+            <div>
+              <p className="text-sm font-medium text-cyan-300">Inquire</p>
+              <h1
+                className="mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl"
+                style={{ textWrap: 'balance' }}
+              >
+                Let&apos;s build together.
+              </h1>
+              <p className="mt-3 text-base leading-relaxed text-[#A3ABBC]">
+                DM &ldquo;BUILD&rdquo; to {STUDIO_DETAILS.handle} or send your idea below for a
+                fast reply.
+              </p>
+            </div>
 
-            <div className="mt-8 space-y-3 border-t border-white/[0.08] pt-6 text-sm text-[#9CA3B4]">
-              <div>
-                <div className="font-medium text-white">{STUDIO_DETAILS.founder}</div>
-                <div className="text-xs text-[#8E96A8]">{STUDIO_DETAILS.founderRole}</div>
-              </div>
+            <InquireIllustration />
+
+            <ol className="space-y-3 border-t border-white/[0.08] pt-5">
+              {INQUIRE_STEPS.map((item) => (
+                <li key={item.step} className="flex items-baseline gap-3 text-sm">
+                  <span className="font-mono text-xs text-cyan-300">{item.step}</span>
+                  <span className="text-slate-200">{item.title}</span>
+                </li>
+              ))}
+            </ol>
+
+            <div className="space-y-1.5 border-t border-white/[0.08] pt-5 text-sm text-[#9CA3B4]">
               <p>
                 Email:{' '}
                 <a
@@ -106,8 +138,7 @@ export function ContactSection() {
                   {STUDIO_DETAILS.email}
                 </a>
               </p>
-              <p>{STUDIO_DETAILS.location}</p>
-              <p className="text-xs text-[#8E96A8]">{STUDIO_DETAILS.timezones}</p>
+              <p className="text-xs text-[#8E96A8]">Handle: {STUDIO_DETAILS.handle}</p>
             </div>
           </div>
 
@@ -122,7 +153,7 @@ export function ContactSection() {
                   <div>
                     <h2 className="font-display text-lg font-semibold text-white">Message sent</h2>
                     <p className="mt-1 text-sm text-[#A3ABBC]">
-                      Thanks, {submitted.name}. We&apos;ll get back to you at{' '}
+                      Thanks, {submitted.name}. We&apos;ll reply to{' '}
                       <span className="text-cyan-300">{submitted.email}</span> soon.
                     </p>
                   </div>
@@ -130,12 +161,12 @@ export function ContactSection() {
 
                 <dl className="divide-y divide-white/[0.06] rounded-lg border border-white/[0.08] bg-[#0E1016] px-4 text-xs">
                   <div className="flex justify-between gap-4 py-2.5">
-                    <dt className="text-[#8E96A8]">Company</dt>
-                    <dd className="text-white">{submitted.company}</dd>
+                    <dt className="text-[#8E96A8]">Service</dt>
+                    <dd className="text-cyan-300">{submitted.service}</dd>
                   </div>
-                  <div className="flex justify-between gap-4 py-2.5">
-                    <dt className="text-[#8E96A8]">Engagement</dt>
-                    <dd className="text-cyan-300">{submitted.track}</dd>
+                  <div className="py-2.5">
+                    <dt className="text-[#8E96A8]">Message</dt>
+                    <dd className="mt-1 text-slate-200">{submitted.message}</dd>
                   </div>
                 </dl>
 
@@ -205,44 +236,28 @@ export function ContactSection() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="simple-company"
-                      className="block text-xs font-medium text-slate-300"
-                    >
-                      Company (Optional)
-                    </label>
-                    <input
-                      id="simple-company"
-                      type="text"
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
-                      placeholder="Your company or startup"
-                      className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B0C10] px-3.5 py-2.5 text-sm text-white placeholder:text-[#616A7D] focus:border-cyan-400 focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="simple-track"
-                      className="block text-xs font-medium text-slate-300"
-                    >
-                      Project Type
-                    </label>
-                    <select
-                      id="simple-track"
-                      value={track}
-                      onChange={(e) => setTrack(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B0C10] px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
-                    >
-                      {ENGAGEMENT_OPTIONS.map((opt) => (
-                        <option key={opt.id} value={opt.title}>
-                          {opt.title} ({opt.timeline})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                <div>
+                  <label
+                    htmlFor="simple-service"
+                    className="block text-xs font-medium text-slate-300"
+                  >
+                    What would you like to build?
+                  </label>
+                  <select
+                    id="simple-service"
+                    value={service}
+                    onChange={(e) => setService(e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B0C10] px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  >
+                    {SERVICES.map((item) => (
+                      <option key={item.id} value={item.title}>
+                        {item.title}
+                      </option>
+                    ))}
+                    <option value="Coaching Institute Platform / Custom">
+                      Coaching Institute Platform / Custom
+                    </option>
+                  </select>
                 </div>
 
                 <div>
@@ -250,7 +265,7 @@ export function ContactSection() {
                     htmlFor="simple-message"
                     className="block text-xs font-medium text-slate-300"
                   >
-                    Project Details
+                    Your Idea
                   </label>
                   <textarea
                     id="simple-message"
@@ -260,7 +275,7 @@ export function ContactSection() {
                       setMessage(e.target.value);
                       if (errors.message) setErrors((prev) => ({ ...prev, message: '' }));
                     }}
-                    placeholder="What would you like to build?"
+                    placeholder="Tell us about your website, app, or brand design goals."
                     aria-invalid={Boolean(errors.message)}
                     className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B0C10] px-3.5 py-2.5 text-sm text-white placeholder:text-[#616A7D] focus:border-cyan-400 focus:outline-none"
                   />
@@ -272,8 +287,7 @@ export function ContactSection() {
                   )}
                 </div>
 
-                <div className="pt-1 flex flex-wrap items-center justify-between gap-4">
-                  <span className="text-xs text-[#8A93A6]">NDA available upon request.</span>
+                <div className="pt-1 flex justify-end">
                   <button
                     type="submit"
                     className="rounded-lg bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-[#081018] transition-colors duration-150 hover:bg-cyan-300 cursor-pointer"

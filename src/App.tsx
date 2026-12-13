@@ -7,18 +7,21 @@ import { useEffect, useState } from 'react';
 import { Navbar, PageRoute } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { CapabilitiesSection } from './components/CapabilitiesSection';
+import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 
 const ROUTE_TITLES: Record<PageRoute, string> = {
-  home: 'ShriCode Labs — Websites & Software Studio',
+  home: 'ShriCode Labs — Websites, Mobile Apps & Brand Design',
   services: 'Services — ShriCode Labs',
+  about: 'About Us — ShriCode Labs',
   contact: 'Contact — ShriCode Labs',
 };
 
 function getRouteFromPath(pathname: string): PageRoute {
   const normalized = pathname.replace(/\/+$/, '') || '/';
   if (normalized === '/services') return 'services';
+  if (normalized === '/about') return 'about';
   if (normalized === '/contact') return 'contact';
   return 'home';
 }
@@ -55,6 +58,7 @@ export default function App() {
       <main className="flex-1">
         {currentPage === 'home' && <HeroSection onNavigate={navigate} />}
         {currentPage === 'services' && <CapabilitiesSection onNavigate={navigate} />}
+        {currentPage === 'about' && <AboutSection onNavigate={navigate} />}
         {currentPage === 'contact' && <ContactSection />}
       </main>
       <Footer onNavigate={navigate} />

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { LOGO_IMAGE_PATH } from '../data/studioData';
 
-export type PageRoute = 'home' | 'services' | 'contact';
+export type PageRoute = 'home' | 'services' | 'about' | 'contact';
 
 interface NavbarProps {
   currentPage: PageRoute;
@@ -12,6 +12,7 @@ interface NavbarProps {
 const NAV_LINKS: { label: string; page: PageRoute }[] = [
   { label: 'Home', page: 'home' },
   { label: 'Services', page: 'services' },
+  { label: 'About Us', page: 'about' },
   { label: 'Contact', page: 'contact' },
 ];
 
