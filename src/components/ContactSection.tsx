@@ -11,6 +11,7 @@ interface SubmittedMessage {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${STUDIO_DETAILS.email}`;
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
 
 function InquireIllustration() {
   return (
@@ -90,42 +91,79 @@ export function ContactSection() {
       message: message.trim(),
     };
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 25000);
+
     try {
-      const response = await fetch(FORMSUBMIT_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          name: payload.name,
-          email: payload.email,
-          service: payload.service,
-          message: payload.message,
-          _replyto: payload.email,
-          _subject: `New ShriCode Labs Inquiry: ${payload.service} (${payload.name})`,
-          _template: 'table',
-          _honey: '',
-        }),
-      });
+      let response: Response;
+
+      if (WEB3FORMS_KEY) {
+        response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: `New ShriCode Labs Inquiry: ${payload.service} (${payload.name})`,
+            from_name: payload.name,
+            replyto: payload.email,
+            name: payload.name,
+            email: payload.email,
+            service: payload.service,
+            message: payload.message,
+          }),
+        });
+      } else {
+        const formData = new FormData();
+        formData.append('name', payload.name);
+        formData.append('email', payload.email);
+        formData.append('service', payload.service);
+        formData.append('message', payload.message);
+        formData.append('_replyto', payload.email);
+        formData.append('_subject', `New ShriCode Labs Inquiry: ${payload.service} (${payload.name})`);
+        formData.append('_template', 'table');
+        formData.append('_captcha', 'false');
+        formData.append('_honey', '');
+
+        response = await fetch(FORMSUBMIT_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+          },
+          signal: controller.signal,
+          body: formData,
+        });
+      }
 
       const result = (await response.json().catch(() => null)) as {
         success?: boolean | string;
         message?: string;
       } | null;
 
-      if (!response.ok || (result && result.success === false)) {
+      const isFailure =
+        !response.ok ||
+        !result ||
+        result.success === false ||
+        result.success === 'false';
+
+      if (isFailure) {
         throw new Error(result?.message || 'Unable to send inquiry right now.');
       }
 
       setSubmitted(payload);
     } catch (err) {
-      const reason =
-        err instanceof Error && err.message
+      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
+      const reason = isTimeout
+        ? 'The mail server took too long to respond.'
+        : err instanceof Error && err.message
           ? err.message
           : 'Network error while sending your message.';
       setSubmitError(`${reason} You can also send it directly via your email app below.`);
     } finally {
+      window.clearTimeout(timeoutId);
       setIsSubmitting(false);
     }
   };
