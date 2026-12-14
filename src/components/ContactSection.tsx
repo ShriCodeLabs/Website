@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Mail } from 'lucide-react';
 import { INQUIRE_STEPS, SERVICES, STUDIO_DETAILS } from '../data/studioData';
 
 interface SubmittedMessage {
@@ -9,8 +9,8 @@ interface SubmittedMessage {
   message: string;
 }
 
-const STORAGE_KEY = 'shricode_labs_message';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${STUDIO_DETAILS.email}`;
 
 function InquireIllustration() {
   return (
@@ -44,15 +44,11 @@ export function ContactSection() {
   const [email, setEmail] = useState('');
   const [service, setService] = useState(SERVICES[0].title);
   const [message, setMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState<SubmittedMessage | null>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as SubmittedMessage) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState<SubmittedMessage | null>(null);
 
   const validate = (): boolean => {
     const next: Record<string, string> = {};
@@ -61,15 +57,31 @@ export function ContactSection() {
       next.email = 'Please enter a valid email address.';
     }
     if (message.trim().length < 10) {
-      next.message = 'Please write a short note about your project.';
+      next.message = 'Please write a short note about your project (at least 10 characters).';
     }
     setErrors(next);
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const buildMailtoHref = () => {
+    const subject = encodeURIComponent(`Project Inquiry: ${service} — ${name.trim() || 'Client'}`);
+    const body = encodeURIComponent(
+      `Name: ${name.trim()}\nEmail: ${email.trim()}\nService: ${service}\n\nMessage:\n${message.trim()}`
+    );
+    return `mailto:${STUDIO_DETAILS.email}?subject=${subject}&body=${body}`;
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!validate()) return;
+
+    if (honeypot.trim()) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitError(null);
 
     const payload: SubmittedMessage = {
       name: name.trim(),
@@ -77,21 +89,50 @@ export function ContactSection() {
       service,
       message: message.trim(),
     };
+
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      // Ignore storage errors
+      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: payload.name,
+          email: payload.email,
+          service: payload.service,
+          message: payload.message,
+          _replyto: payload.email,
+          _subject: `New ShriCode Labs Inquiry: ${payload.service} (${payload.name})`,
+          _template: 'table',
+          _honey: '',
+        }),
+      });
+
+      const result = (await response.json().catch(() => null)) as {
+        success?: boolean | string;
+        message?: string;
+      } | null;
+
+      if (!response.ok || (result && result.success === false)) {
+        throw new Error(result?.message || 'Unable to send inquiry right now.');
+      }
+
+      setSubmitted(payload);
+    } catch (err) {
+      const reason =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Network error while sending your message.';
+      setSubmitError(`${reason} You can also send it directly via your email app below.`);
+    } finally {
+      setIsSubmitting(false);
     }
-    setSubmitted(payload);
   };
 
   const handleReset = () => {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
     setSubmitted(null);
+    setSubmitError(null);
     setName('');
     setEmail('');
     setMessage('');
@@ -112,8 +153,8 @@ export function ContactSection() {
                 Let&apos;s build together.
               </h1>
               <p className="mt-3 text-base leading-relaxed text-[#A3ABBC]">
-                DM &ldquo;BUILD&rdquo; to {STUDIO_DETAILS.handle} or send your idea below for a
-                fast reply.
+                DM &ldquo;BUILD&rdquo; to {STUDIO_DETAILS.handle} or send your idea below—inquiries
+                go straight to {STUDIO_DETAILS.email}.
               </p>
             </div>
 
@@ -153,8 +194,9 @@ export function ContactSection() {
                   <div>
                     <h2 className="font-display text-lg font-semibold text-white">Message sent</h2>
                     <p className="mt-1 text-sm text-[#A3ABBC]">
-                      Thanks, {submitted.name}. We&apos;ll reply to{' '}
-                      <span className="text-cyan-300">{submitted.email}</span> soon.
+                      Thanks, {submitted.name}. Your inquiry has been sent to{' '}
+                      <span className="text-white">{STUDIO_DETAILS.email}</span> and we&apos;ll
+                      reply to <span className="text-cyan-300">{submitted.email}</span> soon.
                     </p>
                   </div>
                 </div>
@@ -180,6 +222,18 @@ export function ContactSection() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                {/* Spam honeypot field */}
+                <input
+                  type="text"
+                  name="_honey"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  className="hidden"
+                  aria-hidden="true"
+                />
+
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label
@@ -190,6 +244,7 @@ export function ContactSection() {
                     </label>
                     <input
                       id="simple-name"
+                      name="name"
                       type="text"
                       value={name}
                       onChange={(e) => {
@@ -217,6 +272,7 @@ export function ContactSection() {
                     </label>
                     <input
                       id="simple-email"
+                      name="email"
                       type="email"
                       value={email}
                       onChange={(e) => {
@@ -245,6 +301,7 @@ export function ContactSection() {
                   </label>
                   <select
                     id="simple-service"
+                    name="service"
                     value={service}
                     onChange={(e) => setService(e.target.value)}
                     className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B0C10] px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
@@ -269,6 +326,7 @@ export function ContactSection() {
                   </label>
                   <textarea
                     id="simple-message"
+                    name="message"
                     rows={4}
                     value={message}
                     onChange={(e) => {
@@ -287,12 +345,32 @@ export function ContactSection() {
                   )}
                 </div>
 
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-rose-400/30 bg-rose-500/10 p-3.5 text-xs text-rose-200 space-y-2.5"
+                  >
+                    <div className="flex items-start gap-2">
+                      <AlertCircle className="mt-0.5 h-4 w-4 text-rose-400 shrink-0" aria-hidden="true" />
+                      <span>{submitError}</span>
+                    </div>
+                    <a
+                      href={buildMailtoHref()}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#13151C] px-3 py-1.5 font-medium text-cyan-300 hover:text-cyan-200"
+                    >
+                      <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Open in Email App</span>
+                    </a>
+                  </div>
+                )}
+
                 <div className="pt-1 flex justify-end">
                   <button
                     type="submit"
-                    className="rounded-lg bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-[#081018] transition-colors duration-150 hover:bg-cyan-300 cursor-pointer"
+                    disabled={isSubmitting}
+                    className="rounded-lg bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-[#081018] transition-colors duration-150 hover:bg-cyan-300 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    Send Message
+                    {isSubmitting ? 'Sending...' : 'Send Message'}
                   </button>
                 </div>
               </form>
